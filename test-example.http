@@ -1,0 +1,171 @@
+### Переменные
+@baseUrl = http://localhost:8080
+@email = test@yandex.ru
+@username = test
+@password = 123456
+
+### Регистрация
+POST {{baseUrl}}/register
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+### Логин
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+> {%
+    if (response.body.token) {
+        client.global.set("authToken", response.body.token);
+    }
+    client.log("Token: " + client.global.get("authToken"));
+%}
+
+### Создание счета
+POST {{baseUrl}}/api/accounts
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{}
+
+> {%
+    if (response.body.id) {
+        client.global.set("accountId", response.body.id);
+    }
+%}
+
+### Пополнить счёт
+PUT {{baseUrl}}/api/accounts/{{accountId}}/deposit
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "amount": 200.00
+}
+
+### Перевод между счетами
+POST {{baseUrl}}/api/transfers
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "from_account_id": {{accountId}},
+  "to_account_id": 2,
+  "amount": 200.00,
+  "description": "Перевод"
+}
+
+### Снятие со счёта (withdraw)
+PUT {{baseUrl}}/api/accounts/{{accountId}}/withdraw
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "amount": 100.00
+}
+
+### Проверить историю транзакций счёта
+GET {{baseUrl}}/api/accounts/{{accountId}}/transactions
+Authorization: Bearer {{authToken}}
+
+### Получить все счета пользователя
+GET {{baseUrl}}/api/accounts
+Authorization: Bearer {{authToken}}
+
+### Получить счет пользователя по id
+GET {{baseUrl}}/api/accounts/{{accountId}}
+Authorization: Bearer {{authToken}}
+
+### Выпустить карту
+POST {{baseUrl}}/api/cards
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "account_id": {{accountId}}
+}
+
+> {%
+    if (response.body.id) {
+        client.global.set("cardId", response.body.id);
+    }
+%}
+
+### Получить все карты пользователя
+GET {{baseUrl}}/api/cards
+Authorization: Bearer {{authToken}}
+
+### Получить карту по id с расшифровкой
+GET {{baseUrl}}/api/cards/{{cardId}}
+Authorization: Bearer {{authToken}}
+
+### Оформить кредит
+POST {{baseUrl}}/api/credits
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "account_id": {{accountId}},
+  "amount": 100000,
+  "rate": 12,
+  "term_months": 12
+}
+
+> {%
+    if (response.body.credit.id) {
+        client.global.set("creditId", response.body.credit.id);
+    }
+%}
+
+### Получить все кредиты пользователя
+GET {{baseUrl}}/api/credits
+Authorization: Bearer {{authToken}}
+
+### Получить график платежей по кредиту
+GET {{baseUrl}}/api/credits/{{creditId}}/schedule
+Authorization: Bearer {{authToken}}
+
+### Расходы за текущий месяц
+GET {{baseUrl}}/api/analytics/expenses
+Authorization: Bearer {{authToken}}
+
+### Доходы за текущий месяц
+GET {{baseUrl}}/api/analytics/income
+Authorization: Bearer {{authToken}}
+
+### Кредитная нагрузка
+GET {{baseUrl}}/api/analytics/credit-load
+Authorization: Bearer {{authToken}}
+
+### Прогноз баланса на 30 дней
+GET {{baseUrl}}/api/accounts/{{accountId}}/forecast?days=30
+Authorization: Bearer {{authToken}}
+
+### Прогноз баланса на 365 дней
+GET {{baseUrl}}/api/accounts/{{accountId}}/forecast?days=365
+Authorization: Bearer {{authToken}}
+
+### Получить всех юзеров
+GET {{baseUrl}}/admin/users
+Authorization: Bearer {{authToken}}
+
+### Получить юзера
+GET {{baseUrl}}/admin/users/2
+Authorization: Bearer {{authToken}}
+
+### Заблокировать карту
+PUT {{baseUrl}}/admin/cards/1/block
+Authorization: Bearer {{authToken}}
+
+### Разблокировать карту
+PUT {{baseUrl}}/admin/cards/1/unblock
+Authorization: Bearer {{authToken}}
